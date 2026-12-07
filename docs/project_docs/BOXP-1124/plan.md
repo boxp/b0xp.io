@@ -16,3 +16,9 @@ boxp 配下で Renovate を運用している現役 repo の新版の待ち期�
 - Renovate 45.20.1 の `renovate-config-validator --strict` 成功。
 
 仕様駆動の Lean/TLA+ は対象外（設定 1 行の変更で、判定は Renovate 側の外部動作）。
+
+## 追記: PR 用の検証 workflow
+
+- この repo には PR の CI が 1 本もなく、`renovate.json` だけの PR を機械的に確かめる手段がなかった（Task Board の CI ゲートも「checks なし」で通らない）。
+- boxp/dotfiles #94 と同じ形で `.github/workflows/renovate-config.yml` を足す。`renovate.json` と自身を変える PR / main push でだけ走り、`renovate-config-validator --strict`（Renovate 45.20.1 固定）を実行する。secret なし・`contents: read` のみ・Actions は SHA 固定。
+- 依存更新の PR では走らないので、Renovate PR の扱い（本人の手動 merge）は変わらない。必須チェックにも登録しない。
