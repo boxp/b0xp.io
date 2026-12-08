@@ -1,0 +1,41 @@
+name: Renovate config
+
+# renovate.json を変える PR で、設定が Renovate に読める形かを確かめる。
+# secret は使わず、repo への書き込みもしない。
+# 依存更新の PR では走らない（paths で絞る）ので、Renovate の自動マージ挙動は変えない。
+on:
+  pull_request:
+    paths:
+      - "renovate.json"
+      - ".github/workflows/renovate-config.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "renovate.json"
+      - ".github/workflows/renovate-config.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renovate-config-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24.23.0"
+      - name: Validate renovate.json
+        # 版は固定する。上げる時はこの行を手で変える。
+        # 引数なしで呼ぶ（ファイル名を渡すと global 設定として読まれる）。
+        run: |
+          test -f renovate.json
+          npx --yes --package renovate@45.20.1 -- renovate-config-validator --strict

@@ -5,6 +5,7 @@
     ":timezone(Asia/Tokyo)",
     "helpers:pinGitHubActionDigests"
   ],
+  "minimumReleaseAge": "3 days",
   "labels": ["dependencies"],
   "rangeStrategy": "bump",
   "packageRules": [
